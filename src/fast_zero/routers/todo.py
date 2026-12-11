@@ -5,11 +5,17 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-from starlette.types import Message
+# from starlette.types import Message
 
 from fast_zero.database import get_session
 from fast_zero.models import Todo, TodoState, User
-from fast_zero.schemas import TodoList, TodoPublic, TodoSchema, TodoUpdate
+from fast_zero.schemas import (
+    Message,
+    TodoList, 
+    TodoPublic, 
+    TodoSchema, 
+    TodoUpdate
+)
 from fast_zero.security import get_current_user
 
 router = APIRouter(prefix='/todos', tags=['todos'])

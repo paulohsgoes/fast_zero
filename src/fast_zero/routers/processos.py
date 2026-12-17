@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import Session
 
 from fast_zero.database import get_session
 from fast_zero.models import Processos, User
@@ -19,15 +19,15 @@ from fast_zero.security import get_current_user
 
 router = APIRouter(prefix='/processos', tags=['processos'])
 
-Session = Annotated[AsyncSession, Depends(get_session)]
+T_Session = Annotated[Session, Depends(get_session)]
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 @router.post('/', status_code=HTTPStatus.CREATED, response_model=ProcessoPublic)
-async def create_processo(
+def create_processo(
     processo: ProcessoSchema,
     user: CurrentUser,
-    session: Session,
+    session: T_Session,
 ):
     db_processo = Processos(
         processo=processo.processo,
@@ -50,15 +50,15 @@ async def create_processo(
         user_id=user.id,
     )
     session.add(db_processo)
-    await session.commit()
-    await session.refresh(db_processo)
+    session.commit()
+    session.refresh(db_processo)
 
     return db_processo
 
 
 @router.get('/', response_model=ProcessoList)
-async def list_processos(
-    session: Session,
+def list_processos(
+    session: T_Session,
     user: CurrentUser,
     processo_filter: Annotated[FilterProcesso, Query()],
 ):
@@ -76,22 +76,21 @@ async def list_processos(
     if processo_filter.relator:
         query = query.filter(Processos.relator == processo_filter.relator.value)
 
-    result = await session.scalars(
+    processos = session.scalars(
         query.offset(processo_filter.offset).limit(processo_filter.limit)
-    )
-    processos = result.all()
+    ).all()
 
     return {'processos': processos}
 
 
 @router.patch('/{processo_id}', response_model=ProcessoPublic)
-async def patch_processo(
+def patch_processo(
     processo_id: int,
-    session: Session,
+    session: T_Session,
     user: CurrentUser,
     processo: ProcessoUpdate,
 ):
-    db_processo = await session.scalar(
+    db_processo = session.scalar(
         select(Processos).where(
             Processos.user_id == user.id, Processos.id == processo_id
         )
@@ -109,19 +108,19 @@ async def patch_processo(
         setattr(db_processo, key, value)
 
     session.add(db_processo)
-    await session.commit()
-    await session.refresh(db_processo)
+    session.commit()
+    session.refresh(db_processo)
 
     return db_processo
 
 
 @router.delete('/{processo_id}', response_model=Message)
-async def delete_processo(
+def delete_processo(
     processo_id: int,
-    session: Session,
+    session: T_Session,
     user: CurrentUser,
 ):
-    db_processo = await session.scalar(
+    db_processo = session.scalar(
         select(Processos).where(
             Processos.user_id == user.id, Processos.id == processo_id
         )
@@ -132,8 +131,8 @@ async def delete_processo(
             status_code=HTTPStatus.NOT_FOUND, detail='Processo not found.'
         )
 
-    await session.delete(db_processo)
-    await session.commit()
+    session.delete(db_processo)
+    session.commit()
 
     return {'message': 'Processo has been deleted successfully.'}
 

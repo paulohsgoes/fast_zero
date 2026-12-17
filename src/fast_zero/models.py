@@ -20,6 +20,7 @@ class ProcessosStatus(str, Enum):
     aguardando_relato = 'Aguardando relato'
     em_diligencia = 'Em diligência'
     votado = 'Votado'
+    aguardando_votacao = 'Aguardando votação'
     outros = 'Outros'
     extinto = 'Extinto'
     aguardando_relato_plenario = 'Aguardando relato Plenário CEP-CAU/RJ'

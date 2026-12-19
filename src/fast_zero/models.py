@@ -77,10 +77,17 @@ class ProcessosRelator(str, Enum):
     teresa = 'Teresa'
     jam = 'Jam'
     alexia = 'Alexia'
+    junia = 'Júnia'
     marllon = 'Marllon'
     renata = 'Renata'
     millena = 'Millena'
     vivianne = 'Vivianne'
+    rogerio_caderman = 'Rogério Caderman'
+    sofia_eder = 'Sofia Eder'
+    paulo_tadeu = 'Paulo Tadeu'
+    tayane_nogueira = 'Tayane Nogueira'
+    gabriella_facciolli = 'Gabriella Facciolli'
+    katia_farah = 'Katia Farah'
 
 
 @table_registry.mapped_as_dataclass

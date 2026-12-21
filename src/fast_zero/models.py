@@ -88,6 +88,7 @@ class ProcessosRelator(str, Enum):
     tayane_nogueira = 'Tayane Nogueira'
     gabriella_facciolli = 'Gabriella Facciolli'
     katia_farah = 'Katia Farah'
+    sandra_sayao = 'Sandra Sayão'
 
 
 @table_registry.mapped_as_dataclass
